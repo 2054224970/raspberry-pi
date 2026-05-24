@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Authenticating…</title>
+    <script src="static/config.js"></script>
+    <script src="static/auth.js"></script>
+    <style>
+        body { margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh;
+               font-family: "Segoe UI", sans-serif; background: #0d1117; color: #e6edf3; }
+        .msg { text-align: center; }
+        .msg p { color: #7d8590; margin-top: .5rem; }
+    </style>
+</head>
+<body>
+<div class="msg">
+    <h2>Signing you in…</h2>
+    <p>Please wait while your session is established.</p>
+</div>
+<script>
+(async () => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const error = params.get("error");
+
+    if (error) {
+        document.querySelector("h2").textContent = "Authentication failed";
+        document.querySelector("p").textContent = error;
+        return;
+    }
+
+    if (!code) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    try {
+        await exchangeCode(code);
+        window.location.href = "index.html";
+    } catch (err) {
+        document.querySelector("h2").textContent = "Sign-in error";
+        document.querySelector("p").textContent = String(err);
+    }
+})();
+</script>
+</body>
+</html>

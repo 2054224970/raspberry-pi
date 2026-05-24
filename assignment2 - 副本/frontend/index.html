@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Greenhouse Monitor — Cloud Dashboard</title>
+    <link rel="stylesheet" href="static/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="static/config.js"></script>
+    <script src="static/auth.js"></script>
+</head>
+<body>
+<main class="container">
+
+    <!-- Top bar with auth -->
+    <header class="topbar">
+        <h1>Greenhouse Monitor
+            <span class="cloud-tag">AWS IoT</span>
+        </h1>
+        <div class="topbar-right">
+            <span id="last-update" class="last-update"></span>
+            <span class="user-tag">Signed in as <strong id="user-email">…</strong></span>
+            <button class="logout-btn" id="logout-btn">Sign out</button>
+        </div>
+    </header>
+
+    <!-- System status banner -->
+    <section id="warning-banner" class="warning-banner safe">Greenhouse status is normal</section>
+
+    <!-- Metric cards: temp / humidity / pressure / VPD -->
+    <section class="grid cards">
+        <article class="card metric" id="temp-card">
+            <h2>Temperature</h2>
+            <p class="value"><span id="temperature">--</span> <small>°C</small></p>
+            <p class="card-sub" id="temp-trend-sub"></p>
+        </article>
+        <article class="card metric" id="humid-card">
+            <h2>Humidity</h2>
+            <p class="value"><span id="humidity">--</span> <small>%</small></p>
+            <p class="card-sub" id="humid-trend-sub"></p>
+        </article>
+        <article class="card metric" id="press-card">
+            <h2>Pressure</h2>
+            <p class="value"><span id="pressure">--</span> <small>hPa</small></p>
+            <p class="card-sub" id="press-trend-sub"></p>
+        </article>
+        <article class="card metric vpd-card" id="vpd-card">
+            <h2>VPD <small style="font-size:.7rem;text-transform:none">(kPa)</small></h2>
+            <p class="value"><span id="vpd">--</span></p>
+            <p class="card-sub" id="vpd-status-sub"></p>
+        </article>
+    </section>
+
+    <!-- Historical charts (with threshold lines) -->
+    <section class="grid three-col">
+        <article class="card">
+            <h2>Temperature History (°C)</h2>
+            <div class="chart-wrap"><canvas id="tempChart"></canvas></div>
+        </article>
+        <article class="card">
+            <h2>Humidity History (%)</h2>
+            <div class="chart-wrap"><canvas id="humidChart"></canvas></div>
+        </article>
+        <article class="card">
+            <h2>Pressure History (hPa)</h2>
+            <div class="chart-wrap"><canvas id="pressChart"></canvas></div>
+        </article>
+    </section>
+
+    <!-- Settings / Greenhouse Analysis / Real-time alerts -->
+    <section class="grid three-col">
+        <article class="card">
+            <h2>Threshold Settings</h2>
+            <form id="settings-form" class="settings-grid">
+                <label>Temperature Min (°C)<input name="temperature_min" type="number" step="0.1" required /></label>
+                <label>Temperature Max (°C)<input name="temperature_max" type="number" step="0.1" required /></label>
+                <label>Humidity Min (%)<input name="humidity_min" type="number" step="0.1" required /></label>
+                <label>Humidity Max (%)<input name="humidity_max" type="number" step="0.1" required /></label>
+                <label>Pressure Min (hPa)<input name="pressure_min" type="number" step="0.1" required /></label>
+                <label>Pressure Max (hPa)<input name="pressure_max" type="number" step="0.1" required /></label>
+                <button type="submit">Save &amp; Sync to Device</button>
+            </form>
+            <p id="settings-result" class="hint"></p>
+        </article>
+
+        <article class="card">
+            <h2>Greenhouse Analysis</h2>
+            <dl class="analysis-list">
+                <dt>Sudden Change</dt>
+                <dd><span id="sudden-change" class="badge badge-neutral">--</span></dd>
+
+                <dt>Temp Trend</dt>
+                <dd><span id="trend" class="badge badge-neutral">--</span></dd>
+
+                <dt>Humidity Trend</dt>
+                <dd><span id="humidity-trend" class="badge badge-neutral">--</span></dd>
+
+                <dt>VPD Status</dt>
+                <dd><span id="vpd-badge" class="badge badge-neutral">--</span></dd>
+
+                <dt>Mould Risk</dt>
+                <dd><span id="mold-risk" class="badge badge-neutral">--</span></dd>
+
+                <dt>Heat Stress</dt>
+                <dd><span id="heat-stress" class="badge badge-neutral">--</span></dd>
+
+                <dt>Weather (pressure)</dt>
+                <dd id="weather-prediction" class="prediction-text">--</dd>
+
+                <dt>Threshold Prediction</dt>
+                <dd id="prediction" class="prediction-text">--</dd>
+            </dl>
+        </article>
+
+        <article class="card" id="warning-panel">
+            <h2>Real-time Alerts</h2>
+            <ul id="warnings"></ul>
+        </article>
+    </section>
+
+    <!-- Alert history from DynamoDB -->
+    <section class="card">
+        <h2>Alert Event History <small style="color:var(--muted);font-size:.8rem">(from AWS DynamoDB)</small></h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Timestamp</th><th>Alert Message</th></tr>
+                </thead>
+                <tbody id="alerts-tbody"></tbody>
+            </table>
+        </div>
+        <button class="export-btn" id="export-btn" style="margin-top:.8rem">&#8595; Export CSV</button>
+    </section>
+
+</main>
+<script src="static/app.js"></script>
+</body>
+</html>
